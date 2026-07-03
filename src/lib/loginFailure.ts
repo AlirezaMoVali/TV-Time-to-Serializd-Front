@@ -6,7 +6,10 @@ export interface AccountHighlight {
   serializd: boolean;
 }
 
-const EMPTY_HIGHLIGHT: AccountHighlight = { tvtime: false, serializd: false };
+const WRONG_CREDENTIALS_HINT = {
+  kind: "i18n" as const,
+  key: "validation.wrongCredentials" as const,
+};
 
 export function isLoginStepFailed(status: StepStatus): boolean {
   return status === "wrong_credentials" || status === "error";
@@ -38,34 +41,38 @@ export function highlightFromInitError(message: string): AccountHighlight {
   const service = serviceFromInitError(message);
   if (service === "tvtime") return { tvtime: true, serializd: false };
   if (service === "serializd") return { tvtime: false, serializd: true };
-  return EMPTY_HIGHLIGHT;
+  return { tvtime: true, serializd: true };
+}
+
+function applyWrongCredentials(
+  errors: FormErrors,
+  service: "tvtime" | "serializd",
+): void {
+  if (service === "tvtime") {
+    errors.tvtimeEmail = WRONG_CREDENTIALS_HINT;
+    errors.tvtimePassword = WRONG_CREDENTIALS_HINT;
+    return;
+  }
+
+  errors.serializdEmail = WRONG_CREDENTIALS_HINT;
+  errors.serializdPassword = WRONG_CREDENTIALS_HINT;
 }
 
 export function formErrorsFromProgress(
   progress: MigrateProgress,
 ): FormErrors {
   const errors: FormErrors = {};
+
+  if (isLoginStepFailed(progress.tvtime_login.status)) {
+    applyWrongCredentials(errors, "tvtime");
+  }
+
+  if (isLoginStepFailed(progress.serializd_login.status)) {
+    applyWrongCredentials(errors, "serializd");
+  }
+
   const lastLog = progress.logs.at(-1);
-
-  if (progress.tvtime_login.status === "wrong_credentials") {
-    const hint = {
-      kind: "i18n" as const,
-      key: "validation.checkTvtimeLogin" as const,
-    };
-    errors.tvtimeEmail = hint;
-    errors.tvtimePassword = hint;
-  }
-
-  if (progress.serializd_login.status === "wrong_credentials") {
-    const hint = {
-      kind: "i18n" as const,
-      key: "validation.checkSerializdLogin" as const,
-    };
-    errors.serializdEmail = hint;
-    errors.serializdPassword = hint;
-  }
-
-  if (lastLog) {
+  if (lastLog && !isLoginJobFailure(progress)) {
     errors.general = { kind: "server", message: lastLog };
   }
 
@@ -73,23 +80,14 @@ export function formErrorsFromProgress(
 }
 
 export function formErrorsFromInitError(message: string): FormErrors {
-  const errors: FormErrors = { general: { kind: "server", message } };
+  const errors: FormErrors = {};
   const service = serviceFromInitError(message);
 
-  if (service === "tvtime") {
-    const hint = {
-      kind: "i18n" as const,
-      key: "validation.checkTvtimeLogin" as const,
-    };
-    errors.tvtimeEmail = hint;
-    errors.tvtimePassword = hint;
-  } else if (service === "serializd") {
-    const hint = {
-      kind: "i18n" as const,
-      key: "validation.checkSerializdLogin" as const,
-    };
-    errors.serializdEmail = hint;
-    errors.serializdPassword = hint;
+  if (service === "tvtime" || service === "serializd") {
+    applyWrongCredentials(errors, service);
+  } else {
+    applyWrongCredentials(errors, "tvtime");
+    applyWrongCredentials(errors, "serializd");
   }
 
   return errors;
@@ -101,25 +99,8 @@ export type LoginStepMessage =
 
 export function loginStepMessage(
   step: StepState,
-  service: "tvtime" | "serializd",
+  _service: "tvtime" | "serializd",
 ): LoginStepMessage | null {
   if (!isLoginStepFailed(step.status)) return null;
-
-  if (step.status === "wrong_credentials") {
-    return {
-      kind: "i18n",
-      key:
-        service === "tvtime"
-          ? "validation.checkTvtimeLogin"
-          : "validation.checkSerializdLogin",
-    };
-  }
-
-  if (step.message) {
-    const prefix =
-      service === "tvtime" ? "TV Time login failed: " : "Serializd login failed: ";
-    return { kind: "server", message: prefix + step.message };
-  }
-
-  return { kind: "i18n", key: "steps.loginFailedGeneric" };
+  return { kind: "i18n", key: "validation.wrongCredentials" };
 }
