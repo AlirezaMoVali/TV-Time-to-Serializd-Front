@@ -51,8 +51,7 @@ export interface Messages {
     emailRequired: string;
     emailInvalid: string;
     passwordRequired: string;
-    checkTvtimeLogin: string;
-    checkSerializdLogin: string;
+    wrongCredentials: string;
   };
   errors: {
     tooManyAttempts: string;
@@ -184,8 +183,7 @@ export const en: Messages = {
     emailRequired: 'Email is required',
     emailInvalid: 'Enter a valid email address',
     passwordRequired: 'Password is required',
-    checkTvtimeLogin: 'Check your TV Time login',
-    checkSerializdLogin: 'Check your Serializd login',
+    wrongCredentials: 'Wrong email or password',
   },
   errors: {
     tooManyAttempts: 'Too many attempts. Try again in {{seconds}} seconds.',
@@ -317,8 +315,7 @@ export const fa: Messages = {
     emailRequired: 'ایمیل رو بنویس',
     emailInvalid: 'ایمیل درست نیست',
     passwordRequired: 'رمز رو بنویس',
-    checkTvtimeLogin: 'TV Time: ایمیل یا رمز غلطه',
-    checkSerializdLogin: 'Serializd: ایمیل یا رمز غلطه',
+    wrongCredentials: 'ایمیل یا رمز غلطه',
   },
   errors: {
     tooManyAttempts: 'زیاد امتحان کردی. {{seconds}} ثانیه صبر کن.',

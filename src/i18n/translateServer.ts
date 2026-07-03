@@ -37,11 +37,11 @@ const EXACT_FA: Record<string, string> = {
 const PATTERN_RULES: PatternRule[] = [
   {
     re: /^TV Time login failed: (.+)$/i,
-    fa: (detail) => `TV Time: ورود نشد (${detail})`,
+    fa: () => "ایمیل یا رمز غلطه",
   },
   {
     re: /^Serializd login failed: (.+)$/i,
-    fa: (detail) => `Serializd: ورود نشد (${detail})`,
+    fa: () => "ایمیل یا رمز غلطه",
   },
   {
     re: /^Gathered (\d+) shows from TV Time$/i,
